@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/ai_agentic_web_homepage/code.html"
+    }
+  ]
+}
+
+
+
+
+
+
+
+
