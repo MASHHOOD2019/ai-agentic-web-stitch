@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Internal / Setup notes — not part of the website</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #0F131C;
+      color: #F1F5F9;
+      font-family: 'Inter', sans-serif;
+    }
+    h1, h2, h3 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    code, pre {
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body class="bg-[#0F131C] text-[#F1F5F9] antialiased">
+  <div class="w-full max-w-[1280px] mx-auto p-10 bg-[#0F131C] border-2 border-[#8B5CF6]/50 rounded-2xl shadow-2xl">
+    <!-- Area Header -->
+    <header class="pb-8 mb-8 border-b border-[#2E3648]">
+      <div class="flex flex-wrap items-center gap-3 mb-4">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-[#3B82F6]/15 text-[#93C5FD] border border-[#3B82F6]/40">
+          <span class="w-2 h-2 rounded-full bg-[#3B82F6]"></span>
+          Internal Documentation
+        </span>
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-[#8B5CF6]/15 text-[#C4B5FD] border border-[#8B5CF6]/40">
+          Pending Integration • Demo Mode Active
+        </span>
+      </div>
+      <h1 class="text-3xl font-bold tracking-tight text-white">Internal / Setup notes — not part of the website</h1>
+      <p class="mt-3 text-sm leading-relaxed text-[#94A3B8] max-w-4xl">
+        Server-side configuration, pending integrations, and automated test instructions for the AI Agentic Web project. Kept separate from all public website screens, demos, and user-facing flows.
+      </p>
+    </header>
+
+    <div class="space-y-8">
+      <!-- PHASE C -->
+      <section class="bg-[#161B26] border border-[#2E3648] rounded-xl overflow-hidden">
+        <div class="h-1 bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6]"></div>
+        <div class="p-8 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#2E3648]">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-[#3B82F6]">Document 1 of 3</span>
+              <h2 class="mt-1 text-2xl font-bold text-white">Phase C: Server-Side Gemini &amp; Vercel Setup</h2>
+            </div>
+            <span class="px-3 py-1 rounded-md text-xs font-mono bg-[#1C2333] text-[#C4B5FD] border border-[#8B5CF6]/30">docs/PHASE_C_GEMINI_SETUP.md</span>
+          </div>
+
+          <p class="text-sm leading-relaxed text-[#CBD5E1]">
+            This document explains how the portable, server-side Gemini integration works and how to configure it for local development and Vercel deployment.
+          </p>
+
+          <div>
+            <h3 class="text-base font-semibold text-[#93C5FD] mb-3">Architecture Overview</h3>
+            <ul class="space-y-2.5 text-sm leading-relaxed text-[#CBD5E1]">
+              <li class="flex items-start gap-3">
+                <span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#3B82F6] shrink-0"></span>
+                <span><strong class="text-white">No browser API keys:</strong> All Gemini SDK calls run exclusively inside serverless functions (<code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">api/chat.ts</code>) using <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">@google/genai</code>.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#3B82F6] shrink-0"></span>
+                <span><strong class="text-white">Isolated business configurations:</strong> Each of the 15 industries has its own isolated configuration, safety boundary, and escalation rule in <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">server/config/businesses.ts</code>.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#3B82F6] shrink-0"></span>
+                <span><strong class="text-white">Context limits:</strong> Conversations are bounded to the last <strong class="text-white">16 turns</strong> and <strong class="text-white">2,000 characters per message</strong>, with a <strong class="text-white">32 KB</strong> request payload limit.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#3B82F6] shrink-0"></span>
+                <span><strong class="text-white">Validated tool calling:</strong> <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">api/tools.ts</code> and <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">server/tools/executor.ts</code> accept only the 12 allowlisted tools and schema-checked arguments. Booking and quotation tools require <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">confirmed: true</code> before queuing a request.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#3B82F6] shrink-0"></span>
+                <span><strong class="text-white">Honest demo fallback:</strong> If <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">GEMINI_API_KEY</code> is missing or Gemini returns an error/rate limit, the backend returns <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">mode: "demo"</code> with a clear <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">notice</code> and <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">errorCode</code>—never fabricating live availability, prices, or confirmed bookings.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="text-base font-semibold text-[#93C5FD] mb-3">API Routes</h3>
+            <div class="overflow-x-auto rounded-lg border border-[#2E3648]">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-[#1C2333] text-[#E2E8F0]">
+                  <tr>
+                    <th class="px-4 py-2.5 font-semibold border-b border-[#2E3648]">Route</th>
+                    <th class="px-4 py-2.5 font-semibold border-b border-[#2E3648]">Method</th>
+                    <th class="px-4 py-2.5 font-semibold border-b border-[#2E3648]">Purpose</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#2E3648] text-[#CBD5E1]">
+                  <tr>
+                    <td class="px-4 py-2.5 font-mono text-xs text-[#93C5FD]">/api/health</td>
+                    <td class="px-4 py-2.5 font-mono text-xs">GET</td>
+                    <td class="px-4 py-2.5">Reports <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">mode</code> (<code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">live</code> or <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">demo</code>) and integration status (<code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">email</code>, <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">booking</code>, <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">inventory</code>, <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">orders</code> marked <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#C4B5FD] text-xs">pending</code>).</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2.5 font-mono text-xs text-[#93C5FD]">/api/chat</td>
+                    <td class="px-4 py-2.5 font-mono text-xs">POST</td>
+                    <td class="px-4 py-2.5">Multi-turn Gemini chat with system instructions, safety boundaries, and validated tool-calling loop.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2.5 font-mono text-xs text-[#93C5FD]">/api/tools</td>
+                    <td class="px-4 py-2.5 font-mono text-xs">POST</td>
+                    <td class="px-4 py-2.5">Direct schema-validated tool execution endpoint (<code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">400</code> on unknown tools or invalid arguments).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-base font-semibold text-[#93C5FD] mb-3">Environment Variables</h3>
+            <p class="text-sm text-[#94A3B8] mb-3">See <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">.env.example</code> for variable names (never commit secrets):</p>
+            <ul class="space-y-2 text-sm leading-relaxed text-[#CBD5E1]">
+              <li class="flex items-start gap-3"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#8B5CF6] shrink-0"></span><span><code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">GEMINI_API_KEY</code> — <strong class="text-white">Required for live AI.</strong> Your Google Gemini API key (server-side only).</span></li>
+              <li class="flex items-start gap-3"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#8B5CF6] shrink-0"></span><span><code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">GEMINI_MODEL</code> — Optional model override (defaults to <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">gemini-2.5-flash</code>).</span></li>
+              <li class="flex items-start gap-3"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#8B5CF6] shrink-0"></span><span><code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">ALLOWED_ORIGINS</code> — Optional comma-separated list of permitted browser origins.</span></li>
+              <li class="flex items-start gap-3"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#8B5CF6] shrink-0"></span><span><code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">CONTACT_RECIPIENT_EMAIL</code> — Destination email (<code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">mashhoodalisahito95@gmail.com</code>).</span></li>
+              <li class="flex items-start gap-3"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#8B5CF6] shrink-0"></span><span><code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">EMAIL_PROVIDER_API_KEY</code> — <em class="text-[#C4B5FD]">Pending.</em> Transactional email provider key.</span></li>
+              <li class="flex items-start gap-3"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#8B5CF6] shrink-0"></span><span><code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">BOOKING_PROVIDER_WEBHOOK_URL</code> — <em class="text-[#C4B5FD]">Pending.</em> External booking system webhook.</span></li>
+              <li class="flex items-start gap-3"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#8B5CF6] shrink-0"></span><span><code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">INVENTORY_API_URL</code> — <em class="text-[#C4B5FD]">Pending.</em> Live inventory API endpoint.</span></li>
+              <li class="flex items-start gap-3"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#8B5CF6] shrink-0"></span><span><code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">ORDER_API_URL</code> — <em class="text-[#C4B5FD]">Pending.</em> Live e-commerce order lookup endpoint.</span></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="text-base font-semibold text-[#93C5FD] mb-3">Local Development &amp; Vercel Deployment</h3>
+            <ol class="space-y-3 text-sm leading-relaxed text-[#CBD5E1] list-decimal list-inside">
+              <li>Install dependencies:
+                <pre class="mt-1.5 p-3 rounded-lg bg-[#0B0E15] border border-[#1E293B] text-xs text-[#E2E8F0] overflow-x-auto">npm install</pre>
+              </li>
+              <li>Copy <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">.env.example</code> to <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">.env.local</code> and set <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">GEMINI_API_KEY</code>.</li>
+              <li>Run typecheck:
+                <pre class="mt-1.5 p-3 rounded-lg bg-[#0B0E15] border border-[#1E293B] text-xs text-[#E2E8F0] overflow-x-auto">npm run typecheck</pre>
+              </li>
+              <li>Start local Vercel dev server (or deploy directly to Vercel):
+                <pre class="mt-1.5 p-3 rounded-lg bg-[#0B0E15] border border-[#1E293B] text-xs text-[#E2E8F0] overflow-x-auto">npx vercel dev</pre>
+              </li>
+              <li>In Vercel Project Settings -&gt; Environment Variables, add <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">GEMINI_API_KEY</code> (and optional <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">GEMINI_MODEL</code> / <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">ALLOWED_ORIGINS</code>) for Production and Preview environments.</li>
+            </ol>
+          </div>
+
+          <div>
+            <h3 class="text-base font-semibold text-[#93C5FD] mb-3">Pending Integrations</h3>
+            <p class="text-sm text-[#94A3B8] mb-2.5">Until connected in later phases, the following integrations remain explicitly marked as <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#C4B5FD] text-xs">pending</code>:</p>
+            <ul class="space-y-2 text-sm leading-relaxed text-[#CBD5E1]">
+              <li class="flex items-start gap-3"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#8B5CF6] shrink-0"></span><span>Transactional email delivery (<code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">mashhoodalisahito95@gmail.com</code>)</span></li>
+              <li class="flex items-start gap-3"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#8B5CF6] shrink-0"></span><span>Live booking confirmation provider</span></li>
+              <li class="flex items-start gap-3"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#8B5CF6] shrink-0"></span><span>Live retail/wholesale inventory lookup</span></li>
+              <li class="flex items-start gap-3"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#8B5CF6] shrink-0"></span><span>Live e-commerce order status lookup</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- PHASE D & F -->
+      <section class="bg-[#161B26] border border-[#2E3648] rounded-xl overflow-hidden">
+        <div class="h-1 bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6]"></div>
+        <div class="p-8 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#2E3648]">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-[#3B82F6]">Document 2 of 3</span>
+              <h2 class="mt-1 text-2xl font-bold text-white">Phase D &amp; F: Resend Email Integration &amp; Automated Tests</h2>
+            </div>
+            <span class="px-3 py-1 rounded-md text-xs font-mono bg-[#1C2333] text-[#C4B5FD] border border-[#8B5CF6]/30">docs/PHASE_DF_EMAIL_AND_TESTS.md</span>
+          </div>
+
+          <p class="text-sm leading-relaxed text-[#CBD5E1]">
+            This document covers the server-side transactional email integration (<code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">POST /api/enquiry</code>) and the automated test suite (<code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">tests/api.test.ts</code>).
+          </p>
+
+          <div class="space-y-4">
+            <h3 class="text-base font-semibold text-[#93C5FD]">Transactional Email Setup (Resend)</h3>
+            <p class="text-sm leading-relaxed text-[#CBD5E1]">
+              Enquiries, custom solution requests, and confirmed booking/quotation requests are handled by <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">api/enquiry.ts</code> and <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">server/email/resendService.ts</code>.
+            </p>
+
+            <div>
+              <h4 class="text-sm font-semibold text-white mb-2">Required Environment Variables</h4>
+              <p class="text-sm text-[#94A3B8] mb-2.5">Configure these in <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">.env.local</code> for local testing and in Vercel Project Settings -&gt; Environment Variables for deployment (never commit secrets):</p>
+              <ul class="space-y-2 text-sm leading-relaxed text-[#CBD5E1]">
+                <li class="flex items-start gap-3"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#3B82F6] shrink-0"></span><span><code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">RESEND_API_KEY</code> — Your server-side Resend API key.</span></li>
+                <li class="flex items-start gap-3"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#3B82F6] shrink-0"></span><span><code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">RESEND_FROM_EMAIL</code> — A verified sender address on your Resend account (e.g., <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">noreply@yourdomain.com</code>).</span></li>
+                <li class="flex items-start gap-3"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#3B82F6] shrink-0"></span><span><code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">CONTACT_RECIPIENT_EMAIL</code> — Destination inbox (defaults to <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">mashhoodalisahito95@gmail.com</code>).</span></li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 class="text-sm font-semibold text-white mb-2">Sender Verification</h4>
+              <ol class="space-y-2 text-sm leading-relaxed text-[#CBD5E1] list-decimal list-inside">
+                <li>Sign in to Resend and add your sending domain under <strong class="text-white">Domains</strong>.</li>
+                <li>Add the DNS records (SPF, DKIM) provided by Resend and wait for verification to pass.</li>
+                <li>Set <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">RESEND_FROM_EMAIL</code> to an address on that verified domain.</li>
+              </ol>
+            </div>
+
+            <div>
+              <h4 class="text-sm font-semibold text-white mb-2">Security &amp; Honest Fallback</h4>
+              <ul class="space-y-2.5 text-sm leading-relaxed text-[#CBD5E1]">
+                <li class="flex items-start gap-3"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#8B5CF6] shrink-0"></span><span><strong class="text-white">Validation &amp; Sanitization:</strong> All fields are validated (<code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">server/validation/enquirySchema.ts</code>), HTML-escaped before building the email body, and checked against a honeypot field (<code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">website</code>) for spam.</span></li>
+                <li class="flex items-start gap-3"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#8B5CF6] shrink-0"></span><span><strong class="text-white">Rate Limiting:</strong> <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">POST /api/enquiry</code> enforces a 5-requests-per-minute per-IP sliding window (<code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">429 RATE_LIMITED</code>).</span></li>
+                <li class="flex items-start gap-3"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#8B5CF6] shrink-0"></span><span><strong class="text-white">No PII Logging:</strong> Message contents, names, and emails are never logged to stdout.</span></li>
+                <li class="flex items-start gap-3"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#8B5CF6] shrink-0"></span><span><strong class="text-white">Honest Status:</strong> If <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">RESEND_API_KEY</code> or <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">RESEND_FROM_EMAIL</code> is missing, or if Resend returns an error, the route returns <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">delivered: false</code> and <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">queuedLocally: true</code>—never claiming delivery unless Resend confirms with a message <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">id</code>.</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-base font-semibold text-[#93C5FD] mb-3">Running Typecheck &amp; Automated Tests</h3>
+            <pre class="p-3 rounded-lg bg-[#0B0E15] border border-[#1E293B] text-xs text-[#E2E8F0] overflow-x-auto">npm run typecheck
+npm test</pre>
+            <p class="mt-3 text-sm leading-relaxed text-[#CBD5E1]">
+              All external HTTP calls (<code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">fetch</code>) are mocked inside <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">tests/api.test.ts</code> so tests never send real emails or create real bookings.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PHASE G -->
+      <section class="bg-[#161B26] border border-[#2E3648] rounded-xl overflow-hidden">
+        <div class="h-1 bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6]"></div>
+        <div class="p-8 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#2E3648]">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-[#3B82F6]">Document 3 of 3</span>
+              <h2 class="mt-1 text-2xl font-bold text-white">Phase G: Persistent Request Storage with Supabase</h2>
+            </div>
+            <span class="px-3 py-1 rounded-md text-xs font-mono bg-[#1C2333] text-[#C4B5FD] border border-[#8B5CF6]/30">docs/PHASE_G_SUPABASE_SETUP.md</span>
+          </div>
+
+          <p class="text-sm leading-relaxed text-[#CBD5E1]">
+            This document explains how enquiries and confirmed booking/quotation requests are persisted server-side in Supabase without exposing stored records publicly.
+          </p>
+
+          <div>
+            <h3 class="text-base font-semibold text-[#93C5FD] mb-3">Schema &amp; Migration</h3>
+            <p class="text-sm text-[#94A3B8] mb-2.5">Run <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">supabase/migrations/001_create_agentic_requests.sql</code> in your Supabase SQL Editor (or via <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">supabase db push</code>). It creates:</p>
+            <ul class="space-y-2 text-sm leading-relaxed text-[#CBD5E1]">
+              <li class="flex items-start gap-3"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#3B82F6] shrink-0"></span><span><code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">public.agentic_requests</code> with a unique <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">idempotency_key</code> to prevent duplicate rows on retries.</span></li>
+              <li class="flex items-start gap-3"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#3B82F6] shrink-0"></span><span><code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">delivery_status</code> constrained to <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">'queued'</code>, <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">'delivered'</code>, or <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">'delivery_failed'</code>.</span></li>
+              <li class="flex items-start gap-3"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#3B82F6] shrink-0"></span><span><strong class="text-white">Row Level Security (RLS) enabled</strong> with <strong class="text-white">no public <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">anon</code> policies</strong>, ensuring stored requests are never exposed publicly.</span></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="text-base font-semibold text-[#93C5FD] mb-3">Required Environment Variables</h3>
+            <p class="text-sm text-[#94A3B8] mb-2.5">Add these in <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">.env.local</code> (for local testing) and Vercel Project Settings -&gt; Environment Variables (never commit secrets or expose <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">SUPABASE_SERVICE_ROLE_KEY</code> to browser code):</p>
+            <ul class="space-y-2 text-sm leading-relaxed text-[#CBD5E1]">
+              <li class="flex items-start gap-3"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#8B5CF6] shrink-0"></span><span><code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">SUPABASE_URL</code> — Your Supabase project URL (e.g., <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">https://your-project.supabase.co</code>).</span></li>
+              <li class="flex items-start gap-3"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-[#8B5CF6] shrink-0"></span><span><code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">SUPABASE_SERVICE_ROLE_KEY</code> — Your server-side Supabase service-role key.</span></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="text-base font-semibold text-[#93C5FD] mb-3">Delivery &amp; Retry Guarantees</h3>
+            <ol class="space-y-2 text-sm leading-relaxed text-[#CBD5E1] list-decimal list-inside">
+              <li><code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">POST /api/enquiry</code> validates and sanitizes the submission, then checks/inserts the record in Supabase with <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">delivery_status = 'queued'</code>.</li>
+              <li>If an identical <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">idempotency_key</code> was already stored and marked <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">'delivered'</code>, retries return the existing status without creating a duplicate row or resending the email.</li>
+              <li>Only after Resend confirms delivery with a message <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">id</code> does the server update <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">delivery_status = 'delivered'</code>.</li>
+              <li>If Resend is unconfigured or fails, the record remains in Supabase with <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">delivery_status = 'queued'</code>.</li>
+              <li>If Supabase is unconfigured or unavailable, the endpoint returns an honest <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">storage.status</code> (<code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">'unconfigured'</code> or <code class="px-1.5 py-0.5 rounded bg-[#1C2333] text-[#93C5FD] text-xs">'db_error'</code>) and preserves the existing local fallback behavior.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>
